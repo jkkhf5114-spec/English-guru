@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - SGSP School</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-database-compat.js"></script>
+</head>
+<body class="bg-slate-900 text-white p-4 font-sans">
+    <div class="max-w-6xl mx-auto space-y-6">
+        <header class="text-center p-6 bg-slate-800 rounded-3xl border-b-4 border-cyan-500 shadow-2xl">
+            <h1 class="text-2xl font-black text-cyan-400">SGSP ADMIN CONTROL</h1>
+            <div id="status" class="text-xs font-bold mt-2">Connecting...</div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-slate-800 p-6 rounded-3xl border border-slate-700 space-y-4">
+                <h2 class="text-lg font-bold text-cyan-300">📢 Board & Ticker</h2>
+                <input id="title" type="text" placeholder="Notice Title" class="w-full p-4 rounded-xl bg-slate-900 border-none">
+                <textarea id="message" rows="2" placeholder="Main Message" class="w-full p-4 rounded-xl bg-slate-900 border-none"></textarea>
+                <input id="tickerMsg" type="text" placeholder="Scrolling Bottom Line..." class="w-full p-4 rounded-xl bg-slate-700 border-none">
+                <button onclick="updateAll()" class="w-full bg-cyan-600 p-4 rounded-xl font-black">UPDATE TV</button>
+            </div>
+
+            <div class="bg-slate-800 p-6 rounded-3xl border border-yellow-600/30 space-y-4">
+                <h2 class="text-lg font-bold text-yellow-400">👨‍🏫 Manage Staff</h2>
+                <input id="tName" type="text" placeholder="Name" class="w-full p-4 rounded-xl bg-slate-900 border-none">
+                <input id="tID" type="text" placeholder="ID" class="w-full p-4 rounded-xl bg-slate-900 border-none">
+                <button onclick="regTeacher()" class="w-full bg-yellow-600 p-4 rounded-xl font-black">SAVE TEACHER</button>
+            </div>
+
+            <div class="bg-slate-800 p-6 rounded-3xl border border-green-500/30">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-lg font-bold text-green-400">📅 Attendance</h2>
+                    <div class="flex gap-2">
+                        <button onclick="loadDaily()" class="text-[10px] bg-green-700 px-2 py-1 rounded">Daily</button>
+                        <button onclick="loadMonthly()" class="text-[10px] bg-blue-700 px-2 py-1 rounded">Monthly Count</button>
+                    </div>
+                </div>
+                <div id="att-list" class="space-y-2 h-[350px] overflow-y-auto text-sm bg-slate-900 p-4 rounded-xl">
+                    Select a report type...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAgol97FQOmuvNWMfrSPMuV2tsfn8C29GA",
+            authDomain: "school-98fe9.firebaseapp.com",
+            projectId: "school-98fe9",
+            storageBucket: "school-98fe9.firebasestorage.app",
+            messagingSenderId: "928816113744",
+            appId: "1:928816113744:web:77ee7d11b24884bc8ec955",
+            databaseURL: "https://school-98fe9-default-rtdb.firebaseio.com/"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        db.ref(".info/connected").on("value", (snap) => {
+            document.getElementById('status').innerText = snap.val() ? "● ONLINE" : "○ OFFLINE";
+            document.getElementById('status').className = snap.val() ? "text-green-500 font-bold mt-2" : "text-red-500 font-bold mt-2";
+        });
+
+        function updateAll() {
+            const t = document.getElementById('title').value;
+            const m = document.getElementById('message').value;
+            const tk = document.getElementById('tickerMsg').value;
+            if(t) db.ref('school_tv/notice').set({ title: t, msg: m });
+            if(tk) db.ref('school_tv/ticker').set({ text: tk });
+            alert("Board Updated!");
+        }
+
+        function regTeacher() {
+            const n = document.getElementById('tName').value;
+            const id = document.getElementById('tID').value;
+            db.ref('teachers/' + id).set({ name: n, id: id }).then(() => alert("Teacher Saved!"));
+        }
+
+        function loadDaily() {
+            const list = document.getElementById('att-list');
+            db.ref('attendance').limitToLast(1).once('value', snap => {
+                list.innerHTML = "<b>Today's Logs:</b><br>";
+                snap.forEach(date => {
+                    date.forEach(t => {
+                        list.innerHTML += `<div class='border-b border-white/10 py-1'>${t.val().name} - ${t.val().time}</div>`;
+                    });
+                });
+            });
+        }
+
+        function loadMonthly() {
+            const list = document.getElementById('att-list');
+            db.ref('attendance').once('value', snap => {
+                let counts = {};
+                snap.forEach(date => {
+                    date.forEach(t => {
+                        let name = t.val().name;
+                        counts[name] = (counts[name] || 0) + 1;
+                    });
+                });
+                list.innerHTML = "<b>Monthly Summary (Total Days):</b><br>";
+                for(let name in counts) {
+                    list.innerHTML += `<div class='flex justify-between border-b border-white/10 py-1'><span>${name}</span><span class='text-cyan-400 font-bold'>${counts[name]} Days</span></div>`;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
