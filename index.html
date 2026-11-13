@@ -2,20 +2,82 @@
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Attendance - SGSP</title>
+    <title>Admin - SGSP School</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-database-compat.js"></script>
 </head>
-<body class="bg-slate-950 text-white min-h-screen flex items-center justify-center p-6">
-    <div class="w-full max-w-xs bg-slate-900 rounded-[2.5rem] p-8 border border-white/5 text-center shadow-2xl">
-        <h1 class="text-xl font-black text-cyan-400 mb-6 uppercase tracking-widest">Attendance</h1>
-        <div id="ui">
-            <input id="tID" type="text" placeholder="Teacher ID" class="w-full p-4 rounded-2xl bg-slate-800 border-none mb-4 text-center font-bold text-white">
-            <button onclick="mark()" class="w-full bg-cyan-600 p-4 rounded-2xl font-black">MARK PRESENT</button>
+<body class="bg-slate-900 text-white p-4 font-sans">
+    <div class="max-w-7xl mx-auto space-y-6">
+        <header class="text-center p-6 bg-slate-800 rounded-3xl border-b-4 border-cyan-500 shadow-2xl">
+            <h1 class="text-2xl font-black text-cyan-400">SGSP ADMIN CONTROL</h1>
+            <div id="status" class="text-xs font-bold mt-2">Connecting...</div>
+        </header>
+
+        <!-- TV Board & Voice Controls -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-800 p-6 rounded-3xl border border-slate-700 space-y-4">
+                <h2 class="text-lg font-bold text-cyan-300">📢 TV Board & Ticker</h2>
+                <input id="title" type="text" placeholder="Notice Title (जैसे: Welcome to Bal Mela)" class="w-full p-3.5 rounded-xl bg-slate-900 border-none text-sm">
+                <textarea id="message" rows="2" placeholder="Main Message" class="w-full p-3.5 rounded-xl bg-slate-900 border-none text-sm"></textarea>
+                <input id="tickerMsg" type="text" placeholder="Scrolling Bottom Line..." class="w-full p-3.5 rounded-xl bg-slate-700 border-none text-sm">
+                <button onclick="updateAll()" class="w-full bg-cyan-600 hover:bg-cyan-500 p-3.5 rounded-xl font-black text-sm">UPDATE TV</button>
+            </div>
+
+            <div class="bg-slate-800 p-6 rounded-3xl border border-purple-500/30 space-y-4">
+                <h2 class="text-lg font-bold text-purple-400">🎤 TV Voice Announcement</h2>
+                <textarea id="voiceMsg" rows="4" placeholder="Type message to announce on TV..." class="w-full p-3.5 rounded-xl bg-slate-900 border-none text-sm"></textarea>
+                <button onclick="sendVoice()" class="w-full bg-purple-600 hover:bg-purple-500 p-3.5 rounded-xl font-black uppercase text-sm">Announce Now</button>
+            </div>
+        </div>
+
+        <!-- BAL MELA OVERALL RATING & LIVE MESSAGES -->
+        <div class="bg-slate-800 p-6 rounded-3xl border border-pink-500/40 shadow-2xl">
+            <div class="flex flex-wrap justify-between items-center gap-4 border-b border-slate-700 pb-4 mb-6">
+                <div>
+                    <h2 class="text-xl font-black text-pink-400">🎪 Bal Mela Overall Rating & Parent Feedback</h2>
+                    <p class="text-xs text-slate-400">यह QR कभी एक्सपायर नहीं होगा — TV और प्रिंट पोस्टर दोनों से काम करेगा</p>
+                </div>
+                <div class="flex items-center gap-4 bg-slate-900 px-5 py-3 rounded-2xl border border-yellow-500/30">
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold">Average Rating</p>
+                        <p id="avg-rating" class="text-2xl font-black text-yellow-400">0.0 ⭐</p>
+                    </div>
+                    <div class="h-8 w-[1px] bg-slate-700"></div>
+                    <div>
+                        <p class="text-[10px] text-slate-400 uppercase font-bold">Total Reviews</p>
+                        <p id="total-votes" class="text-2xl font-black text-cyan-400">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Permanent Printable QR -->
+                <div class="bg-slate-900 p-5 rounded-2xl border border-slate-700 flex flex-col items-center text-center">
+                    <span class="text-xs font-bold text-pink-400 uppercase tracking-wider mb-3">Permanent Bal Mela QR</span>
+                    <div class="bg-white p-3 rounded-2xl shadow-lg">
+                        <img id="mela-qr-img" class="w-44 h-44" alt="Bal Mela QR">
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-3">Google Lens या Phone Camera से स्कैन करें</p>
+                    <button onclick="printMelaPoster()" class="mt-4 w-full bg-pink-600 hover:bg-pink-500 text-white font-black py-3 rounded-xl text-xs shadow-lg transition">
+                        🖨️ प्रिंट पोस्टर निकालें (A4 Standee)
+                    </button>
+                </div>
+
+                <!-- Live Parent Messages -->
+                <div class="lg:col-span-2 bg-slate-900 p-5 rounded-2xl border border-slate-700 flex flex-col">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-sm font-bold text-cyan-300">💬 Live Parent Messages & Reviews</h3>
+                        <button onclick="clearMelaData()" class="text-[10px] text-red-400 hover:underline">Reset All</button>
+                    </div>
+                    <div id="mela-reviews-list" class="space-y-3 h-[280px] overflow-y-auto pr-2">
+                        <p class="text-xs text-slate-500 italic">अभी तक कोई फीडबैक नहीं आया है...</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
+
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyAgol97FQOmuvNWMfrSPMuV2tsfn8C29GA",
@@ -29,22 +91,96 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        async function mark() {
-            const id = document.getElementById('tID').value;
-            const params = new URLSearchParams(window.location.search);
-            const token = params.get('token');
-            const time = params.get('time');
+        db.ref(".info/connected").on("value", (snap) => {
+            document.getElementById('status').innerText = snap.val() ? "● ONLINE" : "○ OFFLINE";
+            document.getElementById('status').className = snap.val() ? "text-green-500 font-bold mt-2" : "text-red-500 font-bold mt-2";
+        });
 
-            if(Date.now() - time > 30000) return alert("QR Expired! Scan again.");
-            const tSnap = await db.ref('teachers/' + id).once('value');
-            if(!tSnap.exists()) return alert("Invalid ID");
+        function updateAll() {
+            const t = document.getElementById('title').value;
+            const m = document.getElementById('message').value;
+            const tk = document.getElementById('tickerMsg').value;
+            if(t) db.ref('school_tv/notice').set({ title: t, msg: m });
+            if(tk) db.ref('school_tv/ticker').set({ text: tk });
+            alert("TV Board Updated!");
+        }
 
-            const date = new Date().toISOString().split('T')[0];
-            db.ref('attendance/' + date + '/' + id).set({
-                name: tSnap.val().name, time: new Date().toLocaleTimeString()
-            }).then(() => {
-                document.getElementById('ui').innerHTML = "<p class='text-green-500 font-bold'>✅ Success!</p>";
-            });
+        function sendVoice() {
+            const msg = document.getElementById('voiceMsg').value;
+            if(msg) {
+                db.ref('school_tv/voice_msg').set({ text: msg, timestamp: Date.now() }).then(() => {
+                    alert("Voice Sent to TV!");
+                    document.getElementById('voiceMsg').value = "";
+                });
+            }
+        }
+
+        // Permanent QR Link (Matches display.html)
+        const MELA_SCAN_URL = "https://jkkhf5114-spec.github.io/English-guru/index.html";
+        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(MELA_SCAN_URL)}`;
+        document.getElementById('mela-qr-img').src = qrApiUrl;
+
+        db.ref('balmela_overall_reviews').on('value', snap => {
+            const container = document.getElementById('mela-reviews-list');
+            const data = snap.val();
+            if (!data) {
+                document.getElementById('avg-rating').innerText = "0.0 ⭐";
+                document.getElementById('total-votes').innerText = "0";
+                container.innerHTML = `<p class="text-xs text-slate-500 italic">अभी तक कोई फीडबैक नहीं आया है...</p>`;
+                return;
+            }
+
+            const reviews = Object.values(data).reverse();
+            const total = reviews.length;
+            const sum = reviews.reduce((acc, r) => acc + (r.rating || 0), 0);
+            const avg = (sum / total).toFixed(1);
+
+            document.getElementById('avg-rating').innerText = `${avg} ⭐`;
+            document.getElementById('total-votes').innerText = total;
+
+            container.innerHTML = reviews.map(r => `
+                <div class="bg-slate-800/90 p-3.5 rounded-xl border border-slate-700/80">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-sm text-white">${r.name}</span>
+                        <span class="text-xs font-black bg-yellow-500/20 text-yellow-400 px-2.5 py-0.5 rounded-lg">
+                            ${'★'.repeat(r.rating)} (${r.rating}/5)
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">"${r.message}"</p>
+                    <p class="text-[10px] text-slate-500 text-right mt-1">${r.time || ''}</p>
+                </div>
+            `).join('');
+        });
+
+        function clearMelaData() {
+            if(confirm("क्या आप बाल मेले की सभी रेटिंग्स रीसेट करना चाहते हैं?")) {
+                db.ref('balmela_overall_reviews').remove();
+            }
+        }
+
+        function printMelaPoster() {
+            const win = window.open('', '_blank');
+            win.document.write(`
+                <html>
+                <head><title>Bal Mela Feedback QR</title></head>
+                <body style="font-family: 'Segoe UI', sans-serif; text-align: center; padding: 30px; background: #fff;">
+                    <div style="max-width: 480px; margin: auto; border: 10px solid #db2777; border-radius: 30px; padding: 35px;">
+                        <h2 style="margin: 0; color: #0e7490; font-size: 20px; text-transform: uppercase;">Shri Gayatri Sanskaar Public School</h2>
+                        <h1 style="margin: 10px 0; color: #db2777; font-size: 36px;">🎪 Event: Bal Mela</h1>
+                        <p style="font-size: 16px; color: #334155; font-weight: 600;">बच्चों के उत्साहवर्धन के लिए अपना बहुमूल्य फीडबैक दें</p>
+                        
+                        <div style="background: #fdf2f8; padding: 20px; border-radius: 20px; margin: 25px 0; border: 2px dashed #db2777;">
+                            <img src="${qrApiUrl}" style="width: 260px; height: 260px;">
+                        </div>
+
+                        <h2 style="margin: 0; color: #0f172a; font-size: 22px;">📱 Google Lens / Camera से स्कैन करें</h2>
+                        <p style="color: #475569; font-size: 15px; margin-top: 8px;">और 5-Star रेटिंग व अपना संदेश लिखें ⭐</p>
+                    </div>
+                    <script>window.onload = () => { window.print(); }<\/script>
+                </body>
+                </html>
+            `);
+            win.document.close();
         }
     </script>
 </body>
