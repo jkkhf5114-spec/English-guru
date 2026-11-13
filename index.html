@@ -2,79 +2,64 @@
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <title>Admin - SGSP School</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to Bal Mela - SGSP School</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.1.3/firebase-database-compat.js"></script>
+    <style>
+        .star-btn { font-size: 2.8rem; cursor: pointer; transition: transform 0.2s, color 0.2s; color: #334155; user-select: none; }
+        .star-btn.active { color: #facc15; transform: scale(1.15); text-shadow: 0 0 18px rgba(250, 204, 21, 0.6); }
+    </style>
 </head>
-<body class="bg-slate-900 text-white p-4 font-sans">
-    <div class="max-w-7xl mx-auto space-y-6">
-        <header class="text-center p-6 bg-slate-800 rounded-3xl border-b-4 border-cyan-500 shadow-2xl">
-            <h1 class="text-2xl font-black text-cyan-400">SGSP ADMIN CONTROL</h1>
-            <div id="status" class="text-xs font-bold mt-2">Connecting...</div>
-        </header>
+<body class="bg-slate-950 text-white min-h-screen flex items-center justify-center p-4 font-sans">
 
-        <!-- TV Board & Voice Controls -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="bg-slate-800 p-6 rounded-3xl border border-slate-700 space-y-4">
-                <h2 class="text-lg font-bold text-cyan-300">📢 TV Board & Ticker</h2>
-                <input id="title" type="text" placeholder="Notice Title (जैसे: Welcome to Bal Mela)" class="w-full p-3.5 rounded-xl bg-slate-900 border-none text-sm">
-                <textarea id="message" rows="2" placeholder="Main Message" class="w-full p-3.5 rounded-xl bg-slate-900 border-none text-sm"></textarea>
-                <input id="tickerMsg" type="text" placeholder="Scrolling Bottom Line..." class="w-full p-3.5 rounded-xl bg-slate-700 border-none text-sm">
-                <button onclick="updateAll()" class="w-full bg-cyan-600 hover:bg-cyan-500 p-3.5 rounded-xl font-black text-sm">UPDATE TV</button>
-            </div>
-
-            <div class="bg-slate-800 p-6 rounded-3xl border border-purple-500/30 space-y-4">
-                <h2 class="text-lg font-bold text-purple-400">🎤 TV Voice Announcement</h2>
-                <textarea id="voiceMsg" rows="4" placeholder="Type message to announce on TV..." class="w-full p-3.5 rounded-xl bg-slate-900 border-none text-sm"></textarea>
-                <button onclick="sendVoice()" class="w-full bg-purple-600 hover:bg-purple-500 p-3.5 rounded-xl font-black uppercase text-sm">Announce Now</button>
+    <div class="w-full max-w-md bg-slate-900 rounded-[2.5rem] p-7 border border-pink-500/30 text-center shadow-2xl relative overflow-hidden">
+        
+        <!-- Welcome Banner -->
+        <div class="bg-gradient-to-r from-cyan-500/15 via-pink-500/15 to-purple-500/15 border border-white/10 rounded-3xl p-5 mb-5">
+            <p class="text-xs font-extrabold text-cyan-300 tracking-wider uppercase">🙏 हार्दिक अभिनंदन</p>
+            <h1 class="text-xl font-black text-white mt-1 leading-snug">
+                Shri Gayatri Sanskaar Public School में आपका स्वागत है
+            </h1>
+            <div class="inline-block bg-pink-600 text-white text-xs font-black px-4 py-1.5 rounded-full mt-3 shadow-md tracking-wide">
+                🎪 Event: Bal Mela (बाल मेला)
             </div>
         </div>
 
-        <!-- BAL MELA OVERALL RATING & LIVE MESSAGES -->
-        <div class="bg-slate-800 p-6 rounded-3xl border border-pink-500/40 shadow-2xl">
-            <div class="flex flex-wrap justify-between items-center gap-4 border-b border-slate-700 pb-4 mb-6">
-                <div>
-                    <h2 class="text-xl font-black text-pink-400">🎪 Bal Mela Overall Rating & Parent Feedback</h2>
-                    <p class="text-xs text-slate-400">यह QR कभी एक्सपायर नहीं होगा — TV और प्रिंट पोस्टर दोनों से काम करेगा</p>
+        <!-- Rating & Feedback Form -->
+        <div id="mela-form" class="space-y-4">
+            <div class="bg-slate-800/80 p-4 rounded-2xl border border-slate-700">
+                <p class="text-sm text-slate-200 font-semibold">कृपया हमारे बाल मेले के आयोजन को रेटिंग दें:</p>
+                <div class="flex justify-center gap-2 my-1" id="star-group">
+                    <span class="star-btn" onclick="selectStar(1)">★</span>
+                    <span class="star-btn" onclick="selectStar(2)">★</span>
+                    <span class="star-btn" onclick="selectStar(3)">★</span>
+                    <span class="star-btn" onclick="selectStar(4)">★</span>
+                    <span class="star-btn" onclick="selectStar(5)">★</span>
                 </div>
-                <div class="flex items-center gap-4 bg-slate-900 px-5 py-3 rounded-2xl border border-yellow-500/30">
-                    <div>
-                        <p class="text-[10px] text-slate-400 uppercase font-bold">Average Rating</p>
-                        <p id="avg-rating" class="text-2xl font-black text-yellow-400">0.0 ⭐</p>
-                    </div>
-                    <div class="h-8 w-[1px] bg-slate-700"></div>
-                    <div>
-                        <p class="text-[10px] text-slate-400 uppercase font-bold">Total Reviews</p>
-                        <p id="total-votes" class="text-2xl font-black text-cyan-400">0</p>
-                    </div>
-                </div>
+                <p id="star-text" class="text-xs font-bold text-yellow-400 h-4"></p>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Permanent Printable QR -->
-                <div class="bg-slate-900 p-5 rounded-2xl border border-slate-700 flex flex-col items-center text-center">
-                    <span class="text-xs font-bold text-pink-400 uppercase tracking-wider mb-3">Permanent Bal Mela QR</span>
-                    <div class="bg-white p-3 rounded-2xl shadow-lg">
-                        <img id="mela-qr-img" class="w-44 h-44" alt="Bal Mela QR">
-                    </div>
-                    <p class="text-[11px] text-slate-400 mt-3">Google Lens या Phone Camera से स्कैन करें</p>
-                    <button onclick="printMelaPoster()" class="mt-4 w-full bg-pink-600 hover:bg-pink-500 text-white font-black py-3 rounded-xl text-xs shadow-lg transition">
-                        🖨️ प्रिंट पोस्टर निकालें (A4 Standee)
-                    </button>
-                </div>
+            <input id="pName" type="text" placeholder="आपका नाम (Parent / Visitor Name)" 
+                class="w-full p-4 rounded-2xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:border-cyan-400">
 
-                <!-- Live Parent Messages -->
-                <div class="lg:col-span-2 bg-slate-900 p-5 rounded-2xl border border-slate-700 flex flex-col">
-                    <div class="flex justify-between items-center mb-3">
-                        <h3 class="text-sm font-bold text-cyan-300">💬 Live Parent Messages & Reviews</h3>
-                        <button onclick="clearMelaData()" class="text-[10px] text-red-400 hover:underline">Reset All</button>
-                    </div>
-                    <div id="mela-reviews-list" class="space-y-3 h-[280px] overflow-y-auto pr-2">
-                        <p class="text-xs text-slate-500 italic">अभी तक कोई फीडबैक नहीं आया है...</p>
-                    </div>
-                </div>
-            </div>
+            <textarea id="pMsg" rows="3" placeholder="बच्चों और विद्यालय के लिए अपना संदेश लिखें..." 
+                class="w-full p-4 rounded-2xl bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:border-cyan-400"></textarea>
+
+            <button id="mela-submit-btn" onclick="submitMelaRating()" 
+                class="w-full bg-gradient-to-r from-pink-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 p-4 rounded-2xl font-black text-white text-base shadow-lg transition">
+                ⭐ रेटिंग और संदेश भेजें
+            </button>
+        </div>
+
+        <!-- Thank You Screen -->
+        <div id="mela-success" class="hidden py-8 space-y-3">
+            <div class="text-6xl">🎉</div>
+            <h2 class="text-2xl font-black text-green-400">बहुत-बहुत धन्यवाद!</h2>
+            <p class="text-sm text-slate-300 leading-relaxed">
+                Shri Gayatri Sanskaar Public School के <b>Bal Mela</b> में पधारने और बच्चों का उत्साह बढ़ाने के लिए आपका आभार।
+            </p>
         </div>
     </div>
 
@@ -91,96 +76,40 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
-        db.ref(".info/connected").on("value", (snap) => {
-            document.getElementById('status').innerText = snap.val() ? "● ONLINE" : "○ OFFLINE";
-            document.getElementById('status').className = snap.val() ? "text-green-500 font-bold mt-2" : "text-red-500 font-bold mt-2";
-        });
+        let currentStars = 0;
+        const starLabels = ["", "अच्छा प्रयास (1/5)", "सराहनीय (2/5)", "बहुत बढ़िया (3/5)", "शानदार आयोजन (4/5)", "सर्वश्रेष्ठ! अद्भुत (5/5)"];
 
-        function updateAll() {
-            const t = document.getElementById('title').value;
-            const m = document.getElementById('message').value;
-            const tk = document.getElementById('tickerMsg').value;
-            if(t) db.ref('school_tv/notice').set({ title: t, msg: m });
-            if(tk) db.ref('school_tv/ticker').set({ text: tk });
-            alert("TV Board Updated!");
+        function selectStar(num) {
+            currentStars = num;
+            document.getElementById('star-text').innerText = starLabels[num];
+            document.querySelectorAll('.star-btn').forEach((el, idx) => {
+                el.classList.toggle('active', idx < num);
+            });
         }
 
-        function sendVoice() {
-            const msg = document.getElementById('voiceMsg').value;
-            if(msg) {
-                db.ref('school_tv/voice_msg').set({ text: msg, timestamp: Date.now() }).then(() => {
-                    alert("Voice Sent to TV!");
-                    document.getElementById('voiceMsg').value = "";
-                });
-            }
-        }
+        function submitMelaRating() {
+            if (currentStars === 0) return alert("कृपया पहले 1 से 5 के बीच स्टार चुनें!");
 
-        // Permanent QR Link (Matches display.html)
-        const MELA_SCAN_URL = "https://jkkhf5114-spec.github.io/English-guru/index.html";
-        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(MELA_SCAN_URL)}`;
-        document.getElementById('mela-qr-img').src = qrApiUrl;
+            const name = document.getElementById('pName').value.trim() || "Parent / Visitor";
+            const msg = document.getElementById('pMsg').value.trim() || "बहुत ही शानदार बाल मेला!";
+            const btn = document.getElementById('mela-submit-btn');
+            btn.disabled = true;
+            btn.innerText = "सबमिट हो रहा है...";
 
-        db.ref('balmela_overall_reviews').on('value', snap => {
-            const container = document.getElementById('mela-reviews-list');
-            const data = snap.val();
-            if (!data) {
-                document.getElementById('avg-rating').innerText = "0.0 ⭐";
-                document.getElementById('total-votes').innerText = "0";
-                container.innerHTML = `<p class="text-xs text-slate-500 italic">अभी तक कोई फीडबैक नहीं आया है...</p>`;
-                return;
-            }
-
-            const reviews = Object.values(data).reverse();
-            const total = reviews.length;
-            const sum = reviews.reduce((acc, r) => acc + (r.rating || 0), 0);
-            const avg = (sum / total).toFixed(1);
-
-            document.getElementById('avg-rating').innerText = `${avg} ⭐`;
-            document.getElementById('total-votes').innerText = total;
-
-            container.innerHTML = reviews.map(r => `
-                <div class="bg-slate-800/90 p-3.5 rounded-xl border border-slate-700/80">
-                    <div class="flex justify-between items-center">
-                        <span class="font-bold text-sm text-white">${r.name}</span>
-                        <span class="text-xs font-black bg-yellow-500/20 text-yellow-400 px-2.5 py-0.5 rounded-lg">
-                            ${'★'.repeat(r.rating)} (${r.rating}/5)
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">"${r.message}"</p>
-                    <p class="text-[10px] text-slate-500 text-right mt-1">${r.time || ''}</p>
-                </div>
-            `).join('');
-        });
-
-        function clearMelaData() {
-            if(confirm("क्या आप बाल मेले की सभी रेटिंग्स रीसेट करना चाहते हैं?")) {
-                db.ref('balmela_overall_reviews').remove();
-            }
-        }
-
-        function printMelaPoster() {
-            const win = window.open('', '_blank');
-            win.document.write(`
-                <html>
-                <head><title>Bal Mela Feedback QR</title></head>
-                <body style="font-family: 'Segoe UI', sans-serif; text-align: center; padding: 30px; background: #fff;">
-                    <div style="max-width: 480px; margin: auto; border: 10px solid #db2777; border-radius: 30px; padding: 35px;">
-                        <h2 style="margin: 0; color: #0e7490; font-size: 20px; text-transform: uppercase;">Shri Gayatri Sanskaar Public School</h2>
-                        <h1 style="margin: 10px 0; color: #db2777; font-size: 36px;">🎪 Event: Bal Mela</h1>
-                        <p style="font-size: 16px; color: #334155; font-weight: 600;">बच्चों के उत्साहवर्धन के लिए अपना बहुमूल्य फीडबैक दें</p>
-                        
-                        <div style="background: #fdf2f8; padding: 20px; border-radius: 20px; margin: 25px 0; border: 2px dashed #db2777;">
-                            <img src="${qrApiUrl}" style="width: 260px; height: 260px;">
-                        </div>
-
-                        <h2 style="margin: 0; color: #0f172a; font-size: 22px;">📱 Google Lens / Camera से स्कैन करें</h2>
-                        <p style="color: #475569; font-size: 15px; margin-top: 8px;">और 5-Star रेटिंग व अपना संदेश लिखें ⭐</p>
-                    </div>
-                    <script>window.onload = () => { window.print(); }<\/script>
-                </body>
-                </html>
-            `);
-            win.document.close();
+            db.ref('balmela_overall_reviews').push({
+                name: name,
+                rating: currentStars,
+                message: msg,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                date: new Date().toLocaleDateString('en-IN')
+            }).then(() => {
+                document.getElementById('mela-form').classList.add('hidden');
+                document.getElementById('mela-success').classList.remove('hidden');
+            }).catch(err => {
+                alert("Error: " + err.message);
+                btn.disabled = false;
+                btn.innerText = "⭐ रेटिंग और संदेश भेजें";
+            });
         }
     </script>
 </body>
